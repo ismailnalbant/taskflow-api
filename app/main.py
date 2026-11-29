@@ -1,7 +1,9 @@
+import os
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 
 from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -14,12 +16,7 @@ from app.api.routes.auth import router as auth_router
 
 
 def create_app(*, initialize_database: bool = True) -> FastAPI:
-    """Create the API application.
-
-    Database table creation is restricted to application startup and can be
-    disabled in tests so importing the application never touches the
-    developer's or deployment's database.
-    """
+    """Create the API application with isolated, configurable middleware."""
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
@@ -33,9 +30,34 @@ def create_app(*, initialize_database: bool = True) -> FastAPI:
             "A task management REST API built with FastAPI, "
             "SQLAlchemy, and JWT authentication."
         ),
-        version="1.1.0",
+        version="1.2.0",
         lifespan=lifespan,
     )
+
+    @application.middleware("http")
+    async def add_security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+        return response
+
+    allowed_origins = [
+        origin.strip()
+        for origin in os.getenv("CORS_ORIGINS", "").split(",")
+        if origin.strip()
+    ]
+    if allowed_origins:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=allowed_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type"],
+        )
 
     application.include_router(tasks_router)
     application.include_router(auth_router)

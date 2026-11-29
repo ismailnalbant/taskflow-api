@@ -1,4 +1,4 @@
-@"
+﻿@"
 # TaskFlow API
 
 A RESTful task management API built with Python, FastAPI, and SQLAlchemy.
@@ -27,24 +27,24 @@ A RESTful task management API built with Python, FastAPI, and SQLAlchemy.
 ## Project Structure
 
     taskflow-api/
-    ├── app/
-    │   ├── api/routes/
-    │   ├── models/
-    │   ├── schemas/
-    │   ├── services/
-    │   ├── database.py
-    │   └── main.py
-    ├── tests/
-    ├── docs/
-    ├── .github/workflows/
-    ├── requirements.txt
-    └── README.md
+    â”œâ”€â”€ app/
+    â”‚   â”œâ”€â”€ api/routes/
+    â”‚   â”œâ”€â”€ models/
+    â”‚   â”œâ”€â”€ schemas/
+    â”‚   â”œâ”€â”€ services/
+    â”‚   â”œâ”€â”€ database.py
+    â”‚   â””â”€â”€ main.py
+    â”œâ”€â”€ tests/
+    â”œâ”€â”€ docs/
+    â”œâ”€â”€ .github/workflows/
+    â”œâ”€â”€ requirements.txt
+    â””â”€â”€ README.md
 
 ## Installation
 
 Clone the repository:
 
-    git clone https://github.com/YOUR_USERNAME/taskflow-api.git
+    git clone https://github.com/ismailnalbant/taskflow-api.git
     cd taskflow-api
 
 Create a virtual environment:

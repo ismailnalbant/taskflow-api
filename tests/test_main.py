@@ -284,3 +284,20 @@ def test_users_cannot_access_or_modify_each_others_tasks(
 def test_task_owner_is_required_by_database_model():
     from app.models.task import Task
     assert Task.__table__.c.user_id.nullable is False
+
+def test_app_factory_can_skip_database_initialization(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.database import Base
+    from app.main import create_app
+
+    def unexpected_schema_creation(*args, **kwargs):
+        raise AssertionError("Test app must not initialize the configured database")
+
+    monkeypatch.setattr(Base.metadata, "create_all", unexpected_schema_creation)
+    test_app = create_app(initialize_database=False)
+
+    with TestClient(test_app) as test_client:
+        response = test_client.get("/")
+
+    assert response.status_code == 200

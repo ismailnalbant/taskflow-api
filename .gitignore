@@ -1,24 +1,31 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *.pyo
 
-# Virtual environment
+# Virtual environments
 venv/
+.venv/
+
+# Secrets and local configuration
 .env
+.env.*
+!.env.example
 
-# Database
+# Local databases
 *.db
+*.sqlite
 *.sqlite3
+*.db-journal
 
-# Testing
+# Tests and coverage
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 
-# IDE
+# IDE and OS
 .vscode/
-
-# Operating system
+.idea/
 .DS_Store
 Thumbs.db

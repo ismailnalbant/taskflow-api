@@ -1,0 +1,70 @@
+from sqlalchemy.orm import Session
+
+from app.models.task import Task
+from app.schemas.task import TaskCreate
+
+
+def create_task(db: Session, task_data: TaskCreate):
+    new_task = Task(
+        title=task_data.title,
+        description=task_data.description
+    )
+
+    db.add(new_task)
+    db.commit()
+    db.refresh(new_task)
+
+    return new_task
+
+def get_all_tasks(db: Session):
+    return db.query(Task).all()
+
+def get_task_by_id(db: Session, task_id: int):
+    return db.query(Task).filter(Task.id == task_id).first()
+
+def update_task(
+    db: Session,
+    task_id: int,
+    updated_data: TaskCreate
+):
+    task = get_task_by_id(db, task_id)
+
+    if task is None:
+        return None
+
+    task.title = updated_data.title
+    task.description = updated_data.description
+
+    db.commit()
+    db.refresh(task)
+
+    return task
+
+def partially_update_task(
+    db: Session,
+    task_id: int,
+    update_data: dict
+):
+    task = get_task_by_id(db, task_id)
+
+    if task is None:
+        return None
+
+    for key, value in update_data.items():
+        setattr(task, key, value)
+
+    db.commit()
+    db.refresh(task)
+
+    return task
+
+def delete_task(db: Session, task_id: int):
+    task = get_task_by_id(db, task_id)
+
+    if task is None:
+        return False
+
+    db.delete(task)
+    db.commit()
+
+    return True

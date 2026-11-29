@@ -128,3 +128,133 @@ def test_create_task_with_long_title(authenticated_client):
     )
 
     assert response.status_code == 422
+
+
+def test_put_replaces_all_task_fields(authenticated_client):
+    create_response = authenticated_client.post(
+        "/tasks/",
+        json={
+            "title": "Original task",
+            "description": "Original description"
+        }
+    )
+    task_id = create_response.json()["id"]
+
+    response = authenticated_client.put(
+        f"/tasks/{task_id}",
+        json={
+            "title": "Replacement task",
+            "description": None,
+            "completed": True
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json()["title"] == "Replacement task"
+    assert response.json()["description"] is None
+    assert response.json()["completed"] is True
+
+
+def test_put_uses_defaults_for_omitted_optional_fields(authenticated_client):
+    create_response = authenticated_client.post(
+        "/tasks/",
+        json={
+            "title": "Original task",
+            "description": "Will be cleared"
+        }
+    )
+    task_id = create_response.json()["id"]
+
+    response = authenticated_client.put(
+        f"/tasks/{task_id}",
+        json={"title": "Replaced task"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["description"] is None
+    assert response.json()["completed"] is False
+
+
+def test_patch_rejects_null_for_non_nullable_fields(authenticated_client):
+    create_response = authenticated_client.post(
+        "/tasks/",
+        json={"title": "Keep this title"}
+    )
+    task_id = create_response.json()["id"]
+
+    for payload in ({"title": None}, {"completed": None}):
+        response = authenticated_client.patch(
+            f"/tasks/{task_id}",
+            json=payload
+        )
+        assert response.status_code == 422
+
+
+def test_patch_allows_clearing_description(authenticated_client):
+    create_response = authenticated_client.post(
+        "/tasks/",
+        json={
+            "title": "Task with description",
+            "description": "Remove me"
+        }
+    )
+    task_id = create_response.json()["id"]
+
+    response = authenticated_client.patch(
+        f"/tasks/{task_id}",
+        json={"description": None}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["description"] is None
+
+
+def test_users_cannot_access_or_modify_each_others_tasks(authenticated_client, client):
+    first_user_token = authenticated_client.headers["Authorization"]
+
+    create_response = authenticated_client.post(
+        "/tasks/",
+        json={"title": "Private task"}
+    )
+    task_id = create_response.json()["id"]
+
+    register_response = client.post(
+        "/auth/register",
+        json={
+            "username": "seconduser",
+            "email": "second@example.com",
+            "password": "anotherpassword123"
+        }
+    )
+    assert register_response.status_code == 201
+
+    login_response = client.post(
+        "/auth/login",
+        data={
+            "username": "seconduser",
+            "password": "anotherpassword123"
+        }
+    )
+    assert login_response.status_code == 200
+    second_user_token = login_response.json()["access_token"]
+
+    client.headers.update({
+        "Authorization": f"Bearer {second_user_token}"
+    })
+
+    assert client.get("/tasks/").json() == []
+    assert client.get(f"/tasks/{task_id}").status_code == 404
+    assert client.patch(
+        f"/tasks/{task_id}",
+        json={"title": "Stolen"}
+    ).status_code == 404
+    assert client.put(
+        f"/tasks/{task_id}",
+        json={"title": "Stolen"}
+    ).status_code == 404
+    assert client.delete(f"/tasks/{task_id}").status_code == 404
+
+    client.headers.update({"Authorization": first_user_token})
+    own_task_response = client.get(f"/tasks/{task_id}")
+    assert own_task_response.status_code == 200
+    assert own_task_response.json()["title"] == "Private task"

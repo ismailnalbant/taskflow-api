@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.api.deps import get_current_user
-from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
+from app.schemas.task import TaskCreate, TaskReplace, TaskResponse, TaskUpdate
 from app.services import task_service
 
 
@@ -56,11 +56,11 @@ def get_task(
     return task
 
 
-# Update a task
+# Replace a task
 @router.put("/{task_id}", response_model=TaskResponse)
 def update_task(
     task_id: int,
-    updated_task: TaskCreate,
+    updated_task: TaskReplace,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):

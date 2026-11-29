@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.task import Task
-from app.schemas.task import TaskCreate
+from app.schemas.task import TaskCreate, TaskReplace
 
 
 def create_task(db: Session, task_data: TaskCreate, user_id: int):
@@ -34,7 +34,7 @@ def get_task_by_id(db: Session, task_id: int, user_id: int):
 def update_task(
     db: Session,
     task_id: int,
-    updated_data: TaskCreate,
+    updated_data: TaskReplace,
     user_id: int
 ):
     task = get_task_by_id(db, task_id, user_id)
@@ -44,6 +44,7 @@ def update_task(
 
     task.title = updated_data.title
     task.description = updated_data.description
+    task.completed = updated_data.completed
 
     db.commit()
     db.refresh(task)

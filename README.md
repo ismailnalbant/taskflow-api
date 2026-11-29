@@ -168,7 +168,7 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the project root, then replace the placeholder secret with a generated value:
 
 ```env
 SECRET_KEY=your-secret-key
@@ -214,7 +214,7 @@ pytest -v
 
 The tests use an isolated temporary SQLite database to avoid affecting the development database.
 
-**Test Status:** All 16 automated tests passed locally and through GitHub Actions.
+**Test Status:** The project includes 21 automated tests covering authentication, task operations, user data isolation, and request validation. Run `pytest -v` locally or check the GitHub Actions status for the latest result.
 
 ## Continuous Integration
 
@@ -231,7 +231,7 @@ This helps ensure that code changes do not break existing functionality.
 
 ## Deployment
 
-The application is deployed on Render.
+The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version.
 
 - Build Command: `pip install -r requirements.txt`
 - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`

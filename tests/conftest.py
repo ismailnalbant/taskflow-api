@@ -1,12 +1,11 @@
-
 import pytest
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app.main import app
-from app.database import Base, get_db
+from app.database import Base, get_db, enable_sqlite_foreign_keys
 
 
 @pytest.fixture
@@ -17,6 +16,7 @@ def client(tmp_path):
         test_database_url,
         connect_args={"check_same_thread": False}
     )
+    event.listen(test_engine, "connect", enable_sqlite_foreign_keys)
 
     TestingSessionLocal = sessionmaker(
         autocommit=False,
@@ -35,17 +35,18 @@ def client(tmp_path):
 
     app.dependency_overrides[get_db] = override_get_db
 
-    with TestClient(app) as test_client:
-        yield test_client
-
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=test_engine)
-    test_engine.dispose()
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+        Base.metadata.drop_all(bind=test_engine)
+        test_engine.dispose()
 
 
 @pytest.fixture
 def authenticated_client(client):
-    client.post(
+    register_response = client.post(
         "/auth/register",
         json={
             "username": "testuser",
@@ -53,6 +54,7 @@ def authenticated_client(client):
             "password": "testpassword123"
         }
     )
+    assert register_response.status_code == 201
 
     login_response = client.post(
         "/auth/login",
@@ -61,9 +63,9 @@ def authenticated_client(client):
             "password": "testpassword123"
         }
     )
+    assert login_response.status_code == 200
 
     token = login_response.json()["access_token"]
-
     client.headers.update({
         "Authorization": f"Bearer {token}"
     })

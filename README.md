@@ -223,7 +223,7 @@ pytest -v
 
 The tests use an isolated temporary SQLite database to avoid affecting the development database.
 
-**Test Suite:** 29 automated tests cover authentication, duplicate registrations, task CRUD, user isolation, PUT/PATCH behavior, and request validation. Run `pytest -v` locally; the latest GitHub Actions run is the source of truth for CI status.
+**Test Suite:** 30 automated tests cover authentication, duplicate registrations, task CRUD, user isolation, PUT/PATCH behavior, and request validation. Run `pytest -v` locally; the latest GitHub Actions run is the source of truth for CI status.
 
 ## Continuous Integration
 

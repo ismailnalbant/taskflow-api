@@ -39,7 +39,7 @@ The live API has been tested successfully, including user registration, JWT auth
 | Python 3.12 | Programming language |
 | FastAPI | Web framework |
 | SQLAlchemy | ORM |
-| SQLite | Database |
+| SQLite / PostgreSQL | Database (SQLite for the demo, PostgreSQL for containerized/prod deployments) |
 | Pydantic | Data validation |
 | PyJWT | JWT authentication |
 | pwdlib | Password hashing |

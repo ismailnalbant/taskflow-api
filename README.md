@@ -8,7 +8,8 @@ The TaskFlow API is deployed and accessible online.
 
 - **Live API:** https://taskflow-api-irl1.onrender.com
 - **Swagger Documentation:** https://taskflow-api-irl1.onrender.com/docs
-- **Health Check:** https://taskflow-api-irl1.onrender.com/health
+- **Liveness Check:** https://taskflow-api-irl1.onrender.com/health
+- **Readiness Check:** https://taskflow-api-irl1.onrender.com/health/ready
 - **GitHub Repository:** https://github.com/ismailnalbant/taskflow-api
 
 The live API has been tested successfully, including user registration, JWT authentication, and task creation.
@@ -100,7 +101,7 @@ taskflow-api/
 
 ## Architecture
 
-The application follows a Service Layer architecture to separate API endpoints, business logic, and database operations.
+The application follows a Service Layer architecture to separate API endpoints, business logic, and database operations. The FastAPI application is created through `create_app()`. Database schema creation runs during application lifespan startup (not module import), and tests create an isolated app with schema initialization disabled.
 
 - **API Layer:** Handles HTTP requests and responses.
 - **Service Layer:** Contains authentication and task management business logic.
@@ -126,7 +127,8 @@ Each user's tasks are associated with their user ID, ensuring that users can onl
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | API status |
-| GET | `/health` | Health check |
+| GET | `/health` | Liveness check (API process) |
+| GET | `/health/ready` | Readiness check (database connectivity) |
 
 ### Authentication
 
@@ -231,9 +233,9 @@ Run the automated test suite:
 pytest -v
 ```
 
-The tests use an isolated temporary SQLite database to avoid affecting the development database.
+The tests use an isolated temporary SQLite database. The test application disables startup schema creation, so importing the app and running the test suite does not create or modify tables in the configured development or deployment database.
 
-**Test Suite:** 30 automated tests cover authentication, duplicate registrations, task CRUD, user isolation, PUT/PATCH behavior, and request validation. Run `pytest -v` locally; the latest GitHub Actions run is the source of truth for CI status.
+The suite covers authentication, duplicate registrations, token validation, task CRUD, user isolation, PUT/PATCH semantics, input validation, health/readiness endpoints, and safe SQLite ownership migrations. Run `pytest -v` locally; GitHub Actions runs the same suite for pushes and pull requests.
 
 ## Continuous Integration
 

@@ -301,3 +301,29 @@ def test_app_factory_can_skip_database_initialization(monkeypatch):
         response = test_client.get("/")
 
     assert response.status_code == 200
+
+
+
+def test_task_list_pagination(authenticated_client):
+    for title in ("First", "Second", "Third"):
+        response = authenticated_client.post("/tasks/", json={"title": title})
+        assert response.status_code == 201
+
+    first_page = authenticated_client.get("/tasks/?skip=0&limit=2")
+    second_page = authenticated_client.get("/tasks/?skip=2&limit=2")
+
+    assert [task["title"] for task in first_page.json()] == ["First", "Second"]
+    assert [task["title"] for task in second_page.json()] == ["Third"]
+
+
+def test_task_list_rejects_invalid_pagination(authenticated_client):
+    assert authenticated_client.get("/tasks/?limit=0").status_code == 422
+    assert authenticated_client.get("/tasks/?limit=101").status_code == 422
+    assert authenticated_client.get("/tasks/?skip=-1").status_code == 422
+
+
+def test_security_headers_are_present(client):
+    response = client.get("/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"

@@ -12,6 +12,7 @@ COPY requirements.txt .
 RUN python -m pip install --upgrade pip && pip install -r requirements.txt
 
 COPY --chown=app:app . .
+RUN chown -R app:app /app
 
 USER app
 

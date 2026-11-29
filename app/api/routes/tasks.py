@@ -1,10 +1,12 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.api.deps import get_current_user
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 from app.services import task_service
+
+
 router = APIRouter(
     prefix="/tasks",
     tags=["Tasks"]
@@ -15,24 +17,35 @@ router = APIRouter(
 @router.post("/", response_model=TaskResponse, status_code=201)
 def create_task(
     task: TaskCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
 ):
-    return task_service.create_task(db, task)
+    return task_service.create_task(
+        db, task, current_user.id
+    )
 
 
-# Get all tasks
+# Get all tasks belonging to the current user
 @router.get("/", response_model=list[TaskResponse])
-def get_tasks(db: Session = Depends(get_db)):
-    return task_service.get_all_tasks(db)
+def get_tasks(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    return task_service.get_all_tasks(
+        db, current_user.id
+    )
 
 
 # Get a single task
 @router.get("/{task_id}", response_model=TaskResponse)
 def get_task(
     task_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
 ):
-    task = task_service.get_task_by_id(db, task_id)
+    task = task_service.get_task_by_id(
+        db, task_id, current_user.id
+    )
 
     if task is None:
         raise HTTPException(
@@ -48,9 +61,12 @@ def get_task(
 def update_task(
     task_id: int,
     updated_task: TaskCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
 ):
-    task = task_service.update_task(db, task_id, updated_task)
+    task = task_service.update_task(
+        db, task_id, updated_task, current_user.id
+    )
 
     if task is None:
         raise HTTPException(
@@ -66,14 +82,13 @@ def update_task(
 def partially_update_task(
     task_id: int,
     updated_data: TaskUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
 ):
     update_data = updated_data.model_dump(exclude_unset=True)
 
     task = task_service.partially_update_task(
-        db,
-        task_id,
-        update_data
+        db, task_id, update_data, current_user.id
     )
 
     if task is None:
@@ -89,9 +104,12 @@ def partially_update_task(
 @router.delete("/{task_id}")
 def delete_task(
     task_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
 ):
-    deleted = task_service.delete_task(db, task_id)
+    deleted = task_service.delete_task(
+        db, task_id, current_user.id
+    )
 
     if not deleted:
         raise HTTPException(

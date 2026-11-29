@@ -4,10 +4,11 @@ from app.models.task import Task
 from app.schemas.task import TaskCreate
 
 
-def create_task(db: Session, task_data: TaskCreate):
+def create_task(db: Session, task_data: TaskCreate, user_id: int):
     new_task = Task(
         title=task_data.title,
-        description=task_data.description
+        description=task_data.description,
+        user_id=user_id
     )
 
     db.add(new_task)
@@ -16,18 +17,27 @@ def create_task(db: Session, task_data: TaskCreate):
 
     return new_task
 
-def get_all_tasks(db: Session):
-    return db.query(Task).all()
 
-def get_task_by_id(db: Session, task_id: int):
-    return db.query(Task).filter(Task.id == task_id).first()
+def get_all_tasks(db: Session, user_id: int):
+    return db.query(Task).filter(
+        Task.user_id == user_id
+    ).all()
+
+
+def get_task_by_id(db: Session, task_id: int, user_id: int):
+    return db.query(Task).filter(
+        Task.id == task_id,
+        Task.user_id == user_id
+    ).first()
+
 
 def update_task(
     db: Session,
     task_id: int,
-    updated_data: TaskCreate
+    updated_data: TaskCreate,
+    user_id: int
 ):
-    task = get_task_by_id(db, task_id)
+    task = get_task_by_id(db, task_id, user_id)
 
     if task is None:
         return None
@@ -40,12 +50,14 @@ def update_task(
 
     return task
 
+
 def partially_update_task(
     db: Session,
     task_id: int,
-    update_data: dict
+    update_data: dict,
+    user_id: int
 ):
-    task = get_task_by_id(db, task_id)
+    task = get_task_by_id(db, task_id, user_id)
 
     if task is None:
         return None
@@ -58,8 +70,9 @@ def partially_update_task(
 
     return task
 
-def delete_task(db: Session, task_id: int):
-    task = get_task_by_id(db, task_id)
+
+def delete_task(db: Session, task_id: int, user_id: int):
+    task = get_task_by_id(db, task_id, user_id)
 
     if task is None:
         return False

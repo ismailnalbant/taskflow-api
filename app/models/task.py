@@ -1,5 +1,6 @@
 
-from sqlalchemy import Column, Integer, String, Boolean
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
+
 from app.database import Base
 
 
@@ -10,3 +11,9 @@ class Task(Base):
     title = Column(String(100), nullable=False)
     description = Column(String(500), nullable=True)
     completed = Column(Boolean, default=False, nullable=False)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True
+    )

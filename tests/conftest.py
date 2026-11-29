@@ -41,3 +41,31 @@ def client(tmp_path):
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=test_engine)
     test_engine.dispose()
+
+
+@pytest.fixture
+def authenticated_client(client):
+    client.post(
+        "/auth/register",
+        json={
+            "username": "testuser",
+            "email": "test@example.com",
+            "password": "testpassword123"
+        }
+    )
+
+    login_response = client.post(
+        "/auth/login",
+        data={
+            "username": "testuser",
+            "password": "testpassword123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    client.headers.update({
+        "Authorization": f"Bearer {token}"
+    })
+
+    return client

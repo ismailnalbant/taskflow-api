@@ -1,4 +1,3 @@
-
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 
 from app.database import Base
@@ -14,6 +13,7 @@ class Task(Base):
 
     user_id = Column(
         Integer,
-        ForeignKey("users.id"),
-        nullable=True
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
     )

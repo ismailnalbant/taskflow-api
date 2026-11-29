@@ -18,7 +18,8 @@ The live API has been tested successfully, including user registration, JWT auth
 - User registration and authentication
 - JWT-based authentication using OAuth2 password flow
 - Secure password hashing with Argon2
-- User-specific task management and data isolation
+- User-specific task management with mandatory task ownership and data isolation
+- SQLite foreign-key enforcement and safe ownership migration
 - Create, read, update, and delete tasks (CRUD)
 - Partial task updates with PATCH
 - SQLAlchemy ORM integration
@@ -65,7 +66,8 @@ taskflow-api/
 │   │   └── task.py
 │   │
 │   ├── schemas/
-│   │   └── user.py
+│   │   ├── user.py
+│   │   └── task.py
 │   │
 │   ├── services/
 │   │   ├── auth_service.py
@@ -76,16 +78,22 @@ taskflow-api/
 │   ├── database.py
 │   └── main.py
 │
+├── scripts/
+│   └── migrate_task_ownership.py
+│
 ├── tests/
 │   ├── conftest.py
 │   ├── test_auth.py
-│   └── test_main.py
+│   ├── test_main.py
+│   └── test_migrations.py
 │
 ├── .github/
 │   └── workflows/
 │       └── python-tests.yml
 │
+├── .env.example
 ├── .gitignore
+├── .python-version
 ├── requirements.txt
 └── README.md
 ```
@@ -174,6 +182,7 @@ Copy `.env.example` to `.env` in the project root, then replace the placeholder 
 SECRET_KEY=your-secret-key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+DATABASE_URL=sqlite:///./taskflow.db
 ```
 
 Generate a secure secret key using Python:
@@ -186,7 +195,17 @@ Replace `your-secret-key` with the generated value.
 
 **Important:** Never commit your `.env` file or expose your secret key publicly.
 
-### 5. Run the application
+### 5. Database migration (existing SQLite databases only)
+
+Back up `taskflow.db` before running a migration. The ownership migration stops safely if it finds tasks without an owner; it never assigns existing tasks to an arbitrary user. First resolve those records manually, then run:
+
+```bash
+python -m scripts.migrate_task_ownership
+```
+
+New databases created from the current models require a task owner automatically. SQLite foreign-key checks are enabled for every application connection.
+
+### 6. Run the application
 
 ```bash
 uvicorn app.main:app --reload
@@ -214,7 +233,7 @@ pytest -v
 
 The tests use an isolated temporary SQLite database to avoid affecting the development database.
 
-**Test Status:** The project includes 21 automated tests covering authentication, task operations, user data isolation, and request validation. Run `pytest -v` locally or check the GitHub Actions status for the latest result.
+**Test Suite:** 30 automated tests cover authentication, duplicate registrations, task CRUD, user isolation, PUT/PATCH behavior, and request validation. Run `pytest -v` locally; the latest GitHub Actions run is the source of truth for CI status.
 
 ## Continuous Integration
 
@@ -231,14 +250,14 @@ This helps ensure that code changes do not break existing functionality.
 
 ## Deployment
 
-The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version.
+The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version. The app reads `DATABASE_URL` when provided and otherwise uses `sqlite:///./taskflow.db`.
 
 - Build Command: `pip install -r requirements.txt`
 - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 
 Environment variables are configured through the Render dashboard.
 
-**Note:** The current deployment uses SQLite on Render's free instance. The free instance does not provide persistent local storage by default, so database contents may not survive restarts or redeployments.
+**Note:** The current deployment uses SQLite on Render's free instance. The free instance does not provide persistent local storage by default, so database contents may not survive restarts or redeployments. This is suitable for a portfolio demonstration, not production data storage. Do not store real user data in this demo deployment.
 
 ## Author
 

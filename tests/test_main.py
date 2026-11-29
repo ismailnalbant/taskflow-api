@@ -258,3 +258,17 @@ def test_users_cannot_access_or_modify_each_others_tasks(authenticated_client, c
     own_task_response = client.get(f"/tasks/{task_id}")
     assert own_task_response.status_code == 200
     assert own_task_response.json()["title"] == "Private task"
+
+def test_task_schema_rejects_unknown_fields(authenticated_client):
+    response = authenticated_client.post(
+        "/tasks/",
+        json={"title": "Valid title", "unexpected": "not accepted"}
+    )
+
+    assert response.status_code == 422
+
+
+def test_task_owner_is_required_by_database_model():
+    from app.models.task import Task
+
+    assert Task.__table__.c.user_id.nullable is False

@@ -266,4 +266,4 @@ The app reads `DATABASE_URL` when configured and otherwise defaults to SQLite. A
 **Ismail Nalbant** — Computer Engineering Graduate
 
 - GitHub: https://github.com/ismailnalbant
-- LinkedIn: https://tr.linkedin.com/in/ismailnalbant
+- LinkedIn: https://tr.linkedin.com/in/ismail-nalbant-946525452

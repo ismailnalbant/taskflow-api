@@ -4,8 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.task import Task
-from app.schemas.task import TaskCreate, TaskResponse
-
+from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 router = APIRouter(
     prefix="/tasks",
     tags=["Tasks"]
@@ -57,6 +56,27 @@ def update_task(
 
     task.title = updated_task.title
     task.description = updated_task.description
+
+    db.commit()
+    db.refresh(task)
+
+    return task
+
+@router.patch("/{task_id}", response_model=TaskResponse)
+def partially_update_task(
+    task_id: int,
+    updated_data: TaskUpdate,
+    db: Session = Depends(get_db)
+):
+    task = db.query(Task).filter(Task.id == task_id).first()
+
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    update_data = updated_data.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(task, key, value)
 
     db.commit()
     db.refresh(task)

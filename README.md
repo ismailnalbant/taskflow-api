@@ -82,6 +82,7 @@ Swagger UI: http://127.0.0.1:8000/docs
 | GET | `/tasks/{task_id}` | Retrieve a task |
 | PUT | `/tasks/{task_id}` | Update a task |
 | DELETE | `/tasks/{task_id}` | Delete a task |
+| PATCH | `/tasks/{task_id}` | Partially update a task |
 
 ## Testing
 

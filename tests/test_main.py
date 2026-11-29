@@ -92,3 +92,37 @@ def test_task_not_found(client):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Task not found"
+
+def test_create_task_with_empty_title(client):
+    response = client.post(
+        "/tasks/",
+        json={"title": ""}
+    )
+
+    assert response.status_code == 422
+
+
+def test_update_task_completed_status(client):
+    create_response = client.post(
+        "/tasks/",
+        json={"title": "Complete this task"}
+    )
+
+    task_id = create_response.json()["id"]
+
+    response = client.patch(
+        f"/tasks/{task_id}",
+        json={"completed": True}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["completed"] is True
+    assert response.json()["title"] == "Complete this task"
+
+def test_create_task_with_long_title(client):
+    response = client.post(
+        "/tasks/",
+        json={"title": "A" * 101}
+    )
+
+    assert response.status_code == 422

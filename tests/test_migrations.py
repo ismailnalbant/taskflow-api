@@ -53,7 +53,7 @@ def test_migration_stops_when_orphan_tasks_exist():
     with sqlite3.connect(":memory:") as connection:
         create_legacy_database(connection, user_id=None)
 
-        with pytest.raises(RuntimeError, match="no owner"):
+        with pytest.raises(RuntimeError, match="no valid owner"):
             migrate(connection)
 
         # A failed preflight check must leave the legacy table untouched.

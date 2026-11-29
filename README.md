@@ -66,7 +66,8 @@ taskflow-api/
 │   │   └── task.py
 │   │
 │   ├── schemas/
-│   │   └── user.py
+│   │   ├── user.py
+│   │   └── task.py
 │   │
 │   ├── services/
 │   │   ├── auth_service.py
@@ -77,16 +78,22 @@ taskflow-api/
 │   ├── database.py
 │   └── main.py
 │
+├── scripts/
+│   └── migrate_task_ownership.py
+│
 ├── tests/
 │   ├── conftest.py
 │   ├── test_auth.py
-│   └── test_main.py
+│   ├── test_main.py
+│   └── test_migrations.py
 │
 ├── .github/
 │   └── workflows/
 │       └── python-tests.yml
 │
+├── .env.example
 ├── .gitignore
+├── .python-version
 ├── requirements.txt
 └── README.md
 ```
@@ -215,7 +222,7 @@ pytest -v
 
 The tests use an isolated temporary SQLite database to avoid affecting the development database.
 
-**Test Suite:** 27 automated tests cover authentication, duplicate registrations, task CRUD, user isolation, PUT/PATCH behavior, and request validation. Run `pytest -v` locally; the latest GitHub Actions run is the source of truth for CI status.
+**Test Suite:** 29 automated tests cover authentication, duplicate registrations, task CRUD, user isolation, PUT/PATCH behavior, and request validation. Run `pytest -v` locally; the latest GitHub Actions run is the source of truth for CI status.
 
 ## Continuous Integration
 

@@ -3,12 +3,13 @@
 Run from the repository root:
     python -m scripts.migrate_task_ownership
 
-The migration intentionally stops if orphaned tasks exist. It never guesses
-which user should own existing data.
+The migration intentionally stops if tasks have no valid owner. It never
+guesses which user should own existing data.
 """
 import os
 import sqlite3
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 
@@ -31,49 +32,56 @@ def sqlite_path(database_url: str) -> str:
 
 def migrate(connection: sqlite3.Connection) -> None:
     connection.execute("PRAGMA foreign_keys = OFF")
-    orphan_count = connection.execute(
-        "SELECT COUNT(*) FROM tasks WHERE user_id IS NULL"
-    ).fetchone()[0]
-
-    if orphan_count:
-        raise RuntimeError(
-            f"Migration stopped: {orphan_count} task(s) have no owner. "
-            "Assign each task to the correct user before retrying."
-        )
-
-    connection.execute("BEGIN")
     try:
-        connection.execute(
+        invalid_owner_count = connection.execute(
             """
-            CREATE TABLE tasks_new (
-                id INTEGER NOT NULL PRIMARY KEY,
-                title VARCHAR(100) NOT NULL,
-                description VARCHAR(500),
-                completed BOOLEAN NOT NULL DEFAULT 0,
-                user_id INTEGER NOT NULL,
-                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            SELECT COUNT(*)
+            FROM tasks AS task
+            LEFT JOIN users AS user ON user.id = task.user_id
+            WHERE user.id IS NULL
+            """
+        ).fetchone()[0]
+
+        if invalid_owner_count:
+            raise RuntimeError(
+                f"Migration stopped: {invalid_owner_count} task(s) have no "
+                "valid owner. Assign each task to an existing user or "
+                "remove it intentionally before retrying."
             )
-            """
-        )
-        connection.execute(
-            """
-            INSERT INTO tasks_new (id, title, description, completed, user_id)
-            SELECT id, title, description, completed, user_id
-            FROM tasks
-            """
-        )
-        connection.execute("DROP TABLE tasks")
-        connection.execute("ALTER TABLE tasks_new RENAME TO tasks")
-        connection.execute(
-            "CREATE INDEX IF NOT EXISTS ix_tasks_id ON tasks (id)"
-        )
-        connection.execute(
-            "CREATE INDEX IF NOT EXISTS ix_tasks_user_id ON tasks (user_id)"
-        )
-        connection.commit()
-    except Exception:
-        connection.rollback()
-        raise
+
+        connection.execute("BEGIN")
+        try:
+            connection.execute(
+                """
+                CREATE TABLE tasks_new (
+                    id INTEGER NOT NULL PRIMARY KEY,
+                    title VARCHAR(100) NOT NULL,
+                    description VARCHAR(500),
+                    completed BOOLEAN NOT NULL DEFAULT 0,
+                    user_id INTEGER NOT NULL,
+                    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+                )
+                """
+            )
+            connection.execute(
+                """
+                INSERT INTO tasks_new (id, title, description, completed, user_id)
+                SELECT id, title, description, completed, user_id
+                FROM tasks
+                """
+            )
+            connection.execute("DROP TABLE tasks")
+            connection.execute("ALTER TABLE tasks_new RENAME TO tasks")
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS ix_tasks_id ON tasks (id)"
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS ix_tasks_user_id ON tasks (user_id)"
+            )
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
     finally:
         connection.execute("PRAGMA foreign_keys = ON")
 

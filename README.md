@@ -22,6 +22,7 @@ The live API has been tested successfully, including user registration, JWT auth
 - User-specific task management with mandatory task ownership and data isolation
 - SQLite foreign-key enforcement and safe ownership migration
 - Create, read, update, and delete tasks (CRUD)
+- Stable, user-scoped task pagination with bounded page sizes
 - Partial task updates with PATCH
 - SQLAlchemy ORM integration
 - Pydantic request and response validation
@@ -30,6 +31,8 @@ The live API has been tested successfully, including user registration, JWT auth
 - Automated tests with Pytest
 - Isolated test database
 - Continuous Integration with GitHub Actions
+- Configurable CORS and baseline browser security headers
+- Docker image and PostgreSQL development stack
 - Cloud deployment with Render
 
 ## Tech Stack
@@ -39,7 +42,7 @@ The live API has been tested successfully, including user registration, JWT auth
 | Python 3.12 | Programming language |
 | FastAPI | Web framework |
 | SQLAlchemy | ORM |
-| SQLite | Database |
+| SQLite / PostgreSQL | Database (SQLite for the demo, PostgreSQL for containerized/prod deployments) |
 | Pydantic | Data validation |
 | PyJWT | JWT authentication |
 | pwdlib | Password hashing |
@@ -142,7 +145,7 @@ Each user's tasks are associated with their user ID, ensuring that users can onl
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| GET | `/tasks/` | List current user's tasks | Yes |
+| GET | `/tasks/?skip=0&limit=20` | List current user's tasks with pagination (limit 1–100) | Yes |
 | POST | `/tasks/` | Create a task | Yes |
 | GET | `/tasks/{task_id}` | Get a task by ID | Yes |
 | PUT | `/tasks/{task_id}` | Replace a task | Yes |
@@ -250,9 +253,19 @@ The workflow includes:
 
 This helps ensure that code changes do not break existing functionality.
 
+## Docker Compose (API + PostgreSQL)
+
+Docker is optional for local development. To run the containerized stack, install Docker Desktop, copy `.env.example` to `.env`, and set strong values for `SECRET_KEY` and `POSTGRES_PASSWORD`. Then run:
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:8000`. PostgreSQL data is stored in the named `postgres_data` volume. Stop the stack with `docker compose down`; use `docker compose down -v` only when you intentionally want to delete the local database volume.
+
 ## Deployment
 
-The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version. The app reads `DATABASE_URL` when provided and otherwise uses `sqlite:///./taskflow.db`.
+The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version. The app reads `DATABASE_URL` when provided and otherwise uses `sqlite:///./taskflow.db`. For a durable deployment, provision a managed PostgreSQL database and set `DATABASE_URL` to its SQLAlchemy URL using the `postgresql+psycopg://` driver. Back up existing data and plan a reviewed migration before changing a live database engine; do not point a PostgreSQL URL at an SQLite database or assume SQLite data is copied automatically.
 
 - Build Command: `pip install -r requirements.txt`
 - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`

@@ -15,6 +15,7 @@ jobs:
       SECRET_KEY: test-secret-key-for-github-actions-only
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      POSTGRES_PASSWORD: github-actions-test-password
 
     steps:
       - name: Checkout repository
@@ -32,3 +33,24 @@ jobs:
 
       - name: Run automated tests
         run: pytest -v
+
+      - name: Build Docker image
+        run: docker build -t taskflow-api:test .
+
+      - name: Start API and PostgreSQL with Docker Compose
+        run: docker compose up -d --build
+
+      - name: Verify containerized API readiness
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail http://localhost:8000/health/ready; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Stop containerized services
+        if: always()
+        run: docker compose down -v

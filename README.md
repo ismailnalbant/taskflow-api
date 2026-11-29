@@ -195,7 +195,17 @@ Replace `your-secret-key` with the generated value.
 
 **Important:** Never commit your `.env` file or expose your secret key publicly.
 
-### 5. Database migration (existing SQLite databases only)\n\nBack up `taskflow.db` before running a migration. The ownership migration stops safely if it finds tasks without an owner; it never assigns existing tasks to an arbitrary user. First resolve those records manually, then run:\n\n```bash\npython -m scripts.migrate_task_ownership\n```\n\nNew databases created from the current models require a task owner automatically. SQLite foreign-key checks are enabled for every application connection.\n\n### 6. Run the application
+### 5. Database migration (existing SQLite databases only)
+
+Back up `taskflow.db` before running a migration. The ownership migration stops safely if it finds tasks without an owner; it never assigns existing tasks to an arbitrary user. First resolve those records manually, then run:
+
+```bash
+python -m scripts.migrate_task_ownership
+```
+
+New databases created from the current models require a task owner automatically. SQLite foreign-key checks are enabled for every application connection.
+
+### 6. Run the application
 
 ```bash
 uvicorn app.main:app --reload

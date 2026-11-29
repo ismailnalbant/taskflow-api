@@ -21,7 +21,7 @@ The live API has been tested successfully, including user registration, JWT auth
 - Secure password hashing with Argon2
 - User-specific task management with mandatory task ownership and data isolation
 - SQLite foreign-key enforcement and safe ownership migration
-- Create, read, update, and delete tasks (CRUD)
+- Create, read, update, and delete tasks (CRUD)\n- Stable, user-scoped task pagination with bounded page sizes
 - Partial task updates with PATCH
 - SQLAlchemy ORM integration
 - Pydantic request and response validation
@@ -30,7 +30,7 @@ The live API has been tested successfully, including user registration, JWT auth
 - Automated tests with Pytest
 - Isolated test database
 - Continuous Integration with GitHub Actions
-- Cloud deployment with Render
+- Configurable CORS and baseline browser security headers\n- Docker image and PostgreSQL development stack\n- Cloud deployment with Render
 
 ## Tech Stack
 
@@ -142,7 +142,7 @@ Each user's tasks are associated with their user ID, ensuring that users can onl
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| GET | `/tasks/` | List current user's tasks | Yes |
+| GET | `/tasks/?skip=0&limit=20` | List current user's tasks with pagination (limit 1–100) | Yes |
 | POST | `/tasks/` | Create a task | Yes |
 | GET | `/tasks/{task_id}` | Get a task by ID | Yes |
 | PUT | `/tasks/{task_id}` | Replace a task | Yes |
@@ -252,7 +252,7 @@ This helps ensure that code changes do not break existing functionality.
 
 ## Deployment
 
-The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version. The app reads `DATABASE_URL` when provided and otherwise uses `sqlite:///./taskflow.db`.
+The application is deployed on Render. Python is pinned through `.python-version` so local development, GitHub Actions, and Render use the same interpreter version. The app reads `DATABASE_URL` when provided and otherwise uses `sqlite:///./taskflow.db`. For a durable deployment, provision a managed PostgreSQL database and set `DATABASE_URL` to its SQLAlchemy URL using the `postgresql+psycopg://` driver. Back up existing data and plan a reviewed migration before changing a live database engine; do not point a PostgreSQL URL at an SQLite database or assume SQLite data is copied automatically.
 
 - Build Command: `pip install -r requirements.txt`
 - Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`

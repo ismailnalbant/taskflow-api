@@ -37,8 +37,8 @@ def migrate(connection: sqlite3.Connection) -> None:
             """
             SELECT COUNT(*)
             FROM tasks AS task
-            LEFT JOIN users AS user ON user.id = task.user_id
-            WHERE user.id IS NULL
+            LEFT JOIN users AS owner ON owner.id = task.user_id
+            WHERE owner.id IS NULL
             """
         ).fetchone()[0]
 

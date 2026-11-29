@@ -85,10 +85,10 @@ def main():
         raise AssertionError("Readiness did not confirm database connectivity")
 
     first_token = register_and_login(
-        f"smoke_{RUN_ID}_one", f"smoke_{RUN_ID}_one@example.test"
+        f"smoke_{RUN_ID}_one", f"smoke_{RUN_ID}_one@example.com"
     )
     second_token = register_and_login(
-        f"smoke_{RUN_ID}_two", f"smoke_{RUN_ID}_two@example.test"
+        f"smoke_{RUN_ID}_two", f"smoke_{RUN_ID}_two@example.com"
     )
 
     status_code, task = request(

@@ -51,6 +51,13 @@ jobs:
           docker compose logs
           exit 1
 
+      - name: Verify API is connected to PostgreSQL
+        run: |
+          docker compose exec -T api python -c "from app.database import engine; assert engine.dialect.name == 'postgresql', engine.dialect.name"
+
+      - name: Run PostgreSQL end-to-end smoke tests
+        run: python scripts/smoke_test_api.py
+
       - name: Stop containerized services
         if: always()
         run: docker compose down -v

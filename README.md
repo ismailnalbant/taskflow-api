@@ -242,16 +242,18 @@ The suite covers authentication, duplicate registrations, token validation, task
 
 ## Continuous Integration
 
-GitHub Actions automatically runs the test suite when code is pushed to the `main` branch or when a pull request is created against `main`.
+GitHub Actions automatically validates changes pushed to the `main` branch and pull requests targeting `main`.
 
 The workflow includes:
 
-- Checking out the repository
-- Setting up Python
-- Installing dependencies
-- Running automated tests
+- Installing the pinned Python dependencies and running the complete Pytest suite.
+- Building the production Docker image.
+- Starting the API and PostgreSQL with Docker Compose on the GitHub-hosted runner.
+- Verifying that the API is using PostgreSQL (not the fallback SQLite database).
+- Running end-to-end checks for registration, login, task creation, listing, user data isolation, PATCH, and DELETE.
+- Stopping the temporary containers and removing the CI database volume.
 
-This helps ensure that code changes do not break existing functionality.
+Docker is not required on a developer's computer to run these hosted CI checks. The workflow uses GitHub's temporary runner and does not create paid cloud resources.
 
 ## Docker Compose (API + PostgreSQL)
 

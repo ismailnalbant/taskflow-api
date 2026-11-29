@@ -1,126 +1,172 @@
 ﻿# TaskFlow API
 
-A secure RESTful task management API built with Python, FastAPI, SQLAlchemy, and JWT authentication.
+A RESTful Task Management API built with **FastAPI**, **SQLAlchemy**, and **JWT Authentication**. The project provides secure user authentication and user-specific task management through a clean, service-oriented architecture.
+
+## Live Demo
+
+The TaskFlow API is deployed and accessible online.
+
+- **Live API:** https://taskflow-api-irl1.onrender.com
+- **Swagger Documentation:** https://taskflow-api-irl1.onrender.com/docs
+- **Health Check:** https://taskflow-api-irl1.onrender.com/health
+- **GitHub Repository:** https://github.com/ismailnalbant/taskflow-api
+
+The live API has been tested successfully, including user registration, JWT authentication, and task creation.
 
 ## Features
 
 - User registration and authentication
-- JWT-based authentication and authorization
+- JWT-based authentication using OAuth2 password flow
 - Secure password hashing with Argon2
 - User-specific task management and data isolation
-- Create, retrieve, update, and delete tasks
-- Full and partial task updates (PUT and PATCH)
-- SQLite database integration
+- Create, read, update, and delete tasks (CRUD)
+- Partial task updates with PATCH
+- SQLAlchemy ORM integration
+- Pydantic request and response validation
 - Service Layer architecture
-- Data validation with Pydantic
-- Automatic API documentation with Swagger UI
-- Automated testing with Pytest
+- Interactive API documentation with Swagger UI
+- Automated tests with Pytest
 - Isolated test database
 - Continuous Integration with GitHub Actions
+- Cloud deployment with Render
 
 ## Tech Stack
 
-- Python 3.12
-- FastAPI
-- SQLAlchemy
-- SQLite
-- Pydantic
-- PyJWT
-- pwdlib (Argon2)
-- Python-dotenv
-- Pytest
-- HTTPX
-- GitHub Actions
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Programming language |
+| FastAPI | Web framework |
+| SQLAlchemy | ORM |
+| SQLite | Database |
+| Pydantic | Data validation |
+| PyJWT | JWT authentication |
+| pwdlib | Password hashing |
+| Argon2 | Password hashing algorithm |
+| python-dotenv | Environment configuration |
+| Pytest | Automated testing |
+| HTTPX | API testing |
+| GitHub Actions | Continuous Integration |
+| Render | Cloud deployment |
 
 ## Project Structure
 
 ```text
 taskflow-api/
+│
 ├── app/
 │   ├── api/
 │   │   ├── routes/
-│   │   │   ├── tasks.py
-│   │   │   └── auth.py
+│   │   │   ├── auth.py
+│   │   │   └── tasks.py
 │   │   └── deps.py
+│   │
 │   ├── models/
-│   │   ├── task.py
-│   │   └── user.py
+│   │   ├── user.py
+│   │   └── task.py
+│   │
 │   ├── schemas/
-│   │   ├── task.py
 │   │   └── user.py
+│   │
 │   ├── services/
-│   │   ├── task_service.py
-│   │   └── auth_service.py
+│   │   ├── auth_service.py
+│   │   └── task_service.py
+│   │
 │   ├── auth.py
 │   ├── security.py
 │   ├── database.py
 │   └── main.py
+│
 ├── tests/
 │   ├── conftest.py
-│   ├── test_main.py
-│   └── test_auth.py
-├── docs/
+│   ├── test_auth.py
+│   └── test_main.py
+│
 ├── .github/
 │   └── workflows/
 │       └── python-tests.yml
-├── requirements.txt
+│
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
 ## Architecture
 
-The project follows a layered architecture:
+The application follows a Service Layer architecture to separate API endpoints, business logic, and database operations.
 
-- **API Layer:** Handles HTTP requests, responses, and authentication dependencies.
-- **Service Layer:** Contains business logic and database operations.
-- **Model Layer:** Defines database tables using SQLAlchemy.
-- **Schema Layer:** Handles request validation and response serialization using Pydantic.
-- **Security Layer:** Handles password hashing, JWT creation, and token verification.
-
-This separation improves code organization, maintainability, security, and testability.
+- **API Layer:** Handles HTTP requests and responses.
+- **Service Layer:** Contains authentication and task management business logic.
+- **Model Layer:** Defines database models using SQLAlchemy.
+- **Schema Layer:** Validates request and response data with Pydantic.
 
 ## Authentication
 
-TaskFlow API uses OAuth2 password flow with JWT access tokens.
+The API uses JWT (JSON Web Tokens) to secure protected endpoints.
 
-- Users can register with a username, email, and password.
-- Passwords are hashed using Argon2 before being stored.
-- Users authenticate through the login endpoint.
-- Successful login returns a JWT access token.
-- Protected endpoints require a valid Bearer token.
-- Each user can access and manage only their own tasks.
+1. Users register with a username, email, and password.
+2. Passwords are hashed using Argon2 before storage.
+3. Users authenticate through the login endpoint.
+4. A JWT access token is generated after successful authentication.
+5. Protected endpoints validate the token and identify the current user.
 
-Access tokens expire after 30 minutes by default.
+Each user's tasks are associated with their user ID, ensuring that users can only access their own tasks.
 
-## Installation
+## API Endpoints
 
-Clone the repository:
+### General
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API status |
+| GET | `/health` | Health check |
+
+### Authentication
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/auth/register` | Register a new user | No |
+| POST | `/auth/login` | Authenticate and receive JWT | No |
+| GET | `/auth/me` | Get current user information | Yes |
+
+### Tasks
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| GET | `/tasks/` | List current user's tasks | Yes |
+| POST | `/tasks/` | Create a task | Yes |
+| GET | `/tasks/{task_id}` | Get a task by ID | Yes |
+| PUT | `/tasks/{task_id}` | Replace a task | Yes |
+| PATCH | `/tasks/{task_id}` | Partially update a task | Yes |
+| DELETE | `/tasks/{task_id}` | Delete a task | Yes |
+
+## Installation and Setup
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/ismailnalbant/taskflow-api.git
 cd taskflow-api
 ```
 
-Create a virtual environment:
+### 2. Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate the virtual environment on Windows:
+Activate it on Windows:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+venv\Scripts\activate
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Environment Configuration
+### 4. Configure environment variables
 
 Create a `.env` file in the project root:
 
@@ -130,63 +176,75 @@ ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
-Generate a secure secret key before running the application:
+Generate a secure secret key using Python:
 
-```powershell
+```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Use the generated value for `SECRET_KEY`.
+Replace `your-secret-key` with the generated value.
 
-**Never commit your `.env` file or expose your secret key.**
+**Important:** Never commit your `.env` file or expose your secret key publicly.
 
-## Run the Application
+### 5. Run the application
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-API URL: http://127.0.0.1:8000
+The API will be available at:
 
-Swagger UI: http://127.0.0.1:8000/docs
+```text
+http://127.0.0.1:8000
+```
 
-## API Endpoints
+Interactive API documentation:
 
-### Authentication
+```text
+http://127.0.0.1:8000/docs
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Authenticate and obtain JWT token |
-| GET | `/auth/me` | Retrieve current user information |
+## Running Tests
 
-### Tasks
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/tasks/` | Create a task |
-| GET | `/tasks/` | List current user's tasks |
-| GET | `/tasks/{task_id}` | Retrieve a task |
-| PUT | `/tasks/{task_id}` | Fully update a task |
-| PATCH | `/tasks/{task_id}` | Partially update a task |
-| DELETE | `/tasks/{task_id}` | Delete a task |
-
-All task endpoints require JWT authentication.
-
-## Run Tests
+Run the automated test suite:
 
 ```bash
 pytest -v
 ```
 
-The project includes automated tests for authentication, API endpoints, CRUD operations, and input validation. Tests use an isolated SQLite database.
+The tests use an isolated temporary SQLite database to avoid affecting the development database.
+
+**Test Status:** All 16 automated tests passed locally and through GitHub Actions.
 
 ## Continuous Integration
 
-GitHub Actions automatically runs the test suite on pushes and pull requests targeting the `main` branch.
+GitHub Actions automatically runs the test suite when code is pushed to the `main` branch or when a pull request is created against `main`.
+
+The workflow includes:
+
+- Checking out the repository
+- Setting up Python
+- Installing dependencies
+- Running automated tests
+
+This helps ensure that code changes do not break existing functionality.
+
+## Deployment
+
+The application is deployed on Render.
+
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+Environment variables are configured through the Render dashboard.
+
+**Note:** The current deployment uses SQLite on Render's free instance. The free instance does not provide persistent local storage by default, so database contents may not survive restarts or redeployments.
 
 ## Author
 
 **Ismail Nalbant**
 
 Computer Engineering Graduate
+
+- GitHub: https://github.com/ismailnalbant
+- LinkedIn: https://tr.linkedin.com/in/ismailnalbant

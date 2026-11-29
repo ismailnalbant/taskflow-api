@@ -327,3 +327,31 @@ def test_security_headers_are_present(client):
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+
+
+def test_cors_allows_only_configured_origin(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    monkeypatch.setenv("CORS_ORIGINS", "https://frontend.example.com")
+    test_app = create_app(initialize_database=False)
+
+    with TestClient(test_app) as test_client:
+        allowed = test_client.options(
+            "/auth/me",
+            headers={
+                "Origin": "https://frontend.example.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        rejected = test_client.options(
+            "/auth/me",
+            headers={
+                "Origin": "https://untrusted.example.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+
+    assert allowed.headers["access-control-allow-origin"] == "https://frontend.example.com"
+    assert "access-control-allow-origin" not in rejected.headers

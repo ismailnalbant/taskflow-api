@@ -182,6 +182,7 @@ Copy `.env.example` to `.env` in the project root, then replace the placeholder 
 SECRET_KEY=your-secret-key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+DATABASE_URL=sqlite:///./taskflow.db
 ```
 
 Generate a secure secret key using Python:
